@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 1254 1254" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;">
+    <g transform="matrix(1,0,0,1,627,627)">
+        <g transform="matrix(1,0,0,1,-627,-627)">
+            <clipPath id="_clip1">
+                <rect x="0" y="0" width="1254" height="1254"/>
+            </clipPath>
+            <g clip-path="url(#_clip1)">
+                <path id="rahmen-flaeche" d="M906,55C1066.055,55 1196,184.945 1196,345L1196,902C1196,1062.055 1066.055,1192 906,1192L346,1192C185.945,1192 56,1062.055 56,902L56,345C56,184.945 185.945,55 346,55L906,55Z" style="fill:url(#_Linear2);stroke:url(#_Linear3);stroke-width:31px;"/>
+                <g id="kalender">
+                    <path id="kalender-koerper" d="M464,495L464,323C464,279.113 500.113,243 544,243L1014,243C1057.887,243 1094,279.113 1094,323L1094,560L1057,560L1057,390C1057,362.571 1034.429,340 1007,340L551,340C523.571,340 501,362.571 501,390L501,495L464,495Z" style="fill:rgb(52,16,79);fill-rule:nonzero;"/>
+                    <rect id="kalender-wand-ende" x="1057" y="560" width="37" height="80" style="fill:url(#_Linear4);fill-rule:nonzero;"/>
+                    <path d="M627,150C650.732,150 670,169.268 670,193L670,275C670,298.732 650.732,318 627,318C603.268,318 584,298.732 584,275L584,193C584,169.268 603.268,150 627,150Z" style="fill:rgb(253,251,254);"/>
+                    <path d="M926,150C949.732,150 969,169.268 969,193L969,275C969,298.732 949.732,318 926,318C902.268,318 883,298.732 883,275L883,193C883,169.268 902.268,150 926,150Z" style="fill:rgb(253,251,254);"/>
+                    <path id="ring-links" d="M627,190C638.59,190 648,199.41 648,211L648,279C648,290.59 638.59,300 627,300C615.41,300 606,290.59 606,279L606,211C606,199.41 615.41,190 627,190Z" style="fill:rgb(52,16,79);"/>
+                    <path id="ring-rechts" d="M926,190C937.59,190 947,199.41 947,211L947,279C947,290.59 937.59,300 926,300C914.41,300 905,290.59 905,279L905,211C905,199.41 914.41,190 926,190Z" style="fill:rgb(52,16,79);"/>
+                    <g id="kalender-felder">
+                        <path d="M635,378C641.623,378 647,383.377 647,390L647,438C647,444.623 641.623,450 635,450L579,450C572.377,450 567,444.623 567,438L567,390C567,383.377 572.377,378 579,378L635,378Z" style="fill:rgb(173,140,198);"/>
+                        <path d="M756,378C762.623,378 768,383.377 768,390L768,438C768,444.623 762.623,450 756,450L700,450C693.377,450 688,444.623 688,438L688,390C688,383.377 693.377,378 700,378L756,378Z" style="fill:rgb(173,140,198);"/>
+                        <path d="M878,378C884.623,378 890,383.377 890,390L890,438C890,444.623 884.623,450 878,450L822,450C815.377,450 810,444.623 810,438L810,390C810,383.377 815.377,378 822,378L878,378Z" style="fill:rgb(173,140,198);"/>
+                        <path d="M1000,378C1006.623,378 1012,383.377 1012,390L1012,438C1012,444.623 1006.623,450 1000,450L944,450C937.377,450 932,444.623 932,438L932,390C932,383.377 937.377,378 944,378L1000,378Z" style="fill:rgb(173,140,198);"/>
+                        <path d="M878,478C884.623,478 890,483.377 890,490L890,538C890,544.623 884.623,550 878,550L822,550C815.377,550 810,544.623 810,538L810,490C810,483.377 815.377,478 822,478L878,478Z" style="fill:rgb(173,140,198);"/>
+                        <path d="M1000,478C1006.623,478 1012,483.377 1012,490L1012,538C1012,544.623 1006.623,550 1000,550L944,550C937.377,550 932,544.623 932,538L932,490C932,483.377 937.377,478 944,478L1000,478Z" style="fill:rgb(173,140,198);"/>
+                    </g>
+                </g>
+                <g id="uhr">
+                    <g>
+                        <path d="M794.8,691.2C822.588,634.279 880.631,598.025 943.973,598.025C1018.848,598.025 1084.893,648.684 1104.3,721" style="fill:none;fill-rule:nonzero;stroke:rgb(253,251,254);stroke-width:62px;stroke-linecap:round;"/>
+                        <path d="M1097.9,826.2C1072.609,888.82 1011.515,930.034 943.98,930.034C884.733,930.034 829.811,898.316 800.2,847" style="fill:none;fill-rule:nonzero;stroke:rgb(253,251,254);stroke-width:62px;stroke-linecap:round;"/>
+                    </g>
+                    <g>
+                        <path id="uhr-bogen-oben" d="M794.8,691.2C822.588,634.279 880.631,598.025 943.973,598.025C1018.848,598.025 1084.893,648.684 1104.3,721" style="fill:none;fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:38px;stroke-linecap:round;"/>
+                        <path id="uhr-bogen-unten" d="M1097.9,826.2C1072.609,888.82 1011.515,930.034 943.98,930.034C884.733,930.034 829.811,898.316 800.2,847" style="fill:none;fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:38px;stroke-linecap:round;"/>
+                        <path id="uhr-zeiger" d="M944,665L944,770L1016,822" style="fill:none;fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:38px;stroke-linecap:round;stroke-linejoin:round;"/>
+                    </g>
+                    <path id="uhr-pfeil" d="M1047,726L1149,726L1098,794L1047,726Z" style="fill:rgb(52,16,79);fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:10px;stroke-linecap:round;stroke-linejoin:round;"/>
+                </g>
+                <path id="schwung" d="M171.29,792.058C97.29,856.058 95,922 142,968C192,1015 292,1021 392,1013C522,1003 652,953 782,896L765,879C642,928 522,968 392,973C302,977 242,971 197,948C137,915 125.29,864.058 171.29,792.058Z" style="fill:url(#_Linear5);fill-rule:nonzero;"/>
+                <g id="gutschein">
+                    <path id="gutschein-form" d="M203.5,568.2L716.5,479.8C738.833,475.933 752.033,485.167 756.1,507.5L770.9,589C741.541,594.342 719.998,620.159 719.998,650C719.998,684.013 747.987,712.002 782,712.002C785.723,712.002 789.438,711.666 793.1,711L807.9,792.5C811.967,814.833 802.833,827.933 780.5,831.8L280.5,919.2C258.167,923.067 244.567,913.933 239.7,891.8L221.6,807.5C250.457,800.758 271.04,774.813 271.04,745.178C271.04,710.069 242.15,681.178 207.04,681.178C202.693,681.178 198.357,681.621 194.1,682.5L177.3,607.2C172.433,585.067 181.167,572.067 203.5,568.2Z" style="fill:rgb(250,247,254);fill-rule:nonzero;stroke:rgb(253,251,254);stroke-width:58px;stroke-linejoin:round;"/>
+                    <path d="M203.5,568.2L716.5,479.8C738.833,475.933 752.033,485.167 756.1,507.5L770.9,589C741.541,594.342 719.998,620.159 719.998,650C719.998,684.013 747.987,712.002 782,712.002C785.723,712.002 789.438,711.666 793.1,711L807.9,792.5C811.967,814.833 802.833,827.933 780.5,831.8L280.5,919.2C258.167,923.067 244.567,913.933 239.7,891.8L221.6,807.5C250.457,800.758 271.04,774.813 271.04,745.178C271.04,710.069 242.15,681.178 207.04,681.178C202.693,681.178 198.357,681.621 194.1,682.5L177.3,607.2C172.433,585.067 181.167,572.067 203.5,568.2Z" style="fill:rgb(250,247,254);fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:34px;stroke-linejoin:round;"/>
+                    <g id="prozent">
+                        <circle cx="416" cy="648" r="47" style="fill:none;stroke:rgb(52,16,79);stroke-width:38px;stroke-linejoin:round;"/>
+                        <circle cx="605" cy="745" r="47" style="fill:none;stroke:rgb(52,16,79);stroke-width:38px;stroke-linejoin:round;"/>
+                        <path d="M564,566L607,560L455,830L407,837L564,566Z" style="fill:rgb(52,16,79);fill-rule:nonzero;"/>
+                    </g>
+                </g>
+                <g id="funken">
+                    <path d="M204,393L289,461" style="fill:none;fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:31px;stroke-linecap:round;"/>
+                    <path d="M302,336L344,428" style="fill:none;fill-rule:nonzero;stroke:rgb(52,16,79);stroke-width:31px;stroke-linecap:round;"/>
+                </g>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1137,-1137,0,56,55)"><stop offset="0" style="stop-color:rgb(254,252,255);stop-opacity:1"/><stop offset="0.55" style="stop-color:rgb(246,241,253);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(227,215,247);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear3" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,1137,-1137,0,56,55)"><stop offset="0" style="stop-color:rgb(46,10,71);stop-opacity:1"/><stop offset="0.5" style="stop-color:rgb(85,19,138);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(42,9,66);stop-opacity:1"/></linearGradient>
+        <linearGradient id="_Linear4" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0,80,-80,0,0,560)"><stop offset="0" style="stop-color:rgb(52,16,79);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(52,16,79);stop-opacity:0"/></linearGradient>
+        <linearGradient id="_Linear5" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(670,110,-110,670,120,780)"><stop offset="0" style="stop-color:rgb(122,69,184);stop-opacity:1"/><stop offset="0.12" style="stop-color:rgb(58,15,94);stop-opacity:1"/><stop offset="0.75" style="stop-color:rgb(58,15,94);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(143,99,207);stop-opacity:1"/></linearGradient>
+    </defs>
+</svg>

@@ -13,10 +13,11 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfgen import canvas
 
-NAVY = (0.035, 0.106, 0.267)
-BLUE = (0.047, 0.365, 0.741)
-YELLOW = (0.992, 0.702, 0.027)
-GREY = (0.35, 0.38, 0.45)
+# Farben aus dem Logo
+DARK = (0.204, 0.063, 0.310)
+VIOLET = (0.333, 0.075, 0.541)
+LILAC = (0.678, 0.549, 0.776)
+GREY = (0.416, 0.341, 0.510)
 
 MARGIN = 50
 PAGE_W, PAGE_H = A4
@@ -47,9 +48,9 @@ def build_pdf(view: Mapping[str, Any], code: str, logo_png: Optional[bytes] = No
     pdf.setCreator("Gutscheinkontor")
 
     # Farbband oben
-    pdf.setFillColorRGB(*NAVY)
+    pdf.setFillColorRGB(*DARK)
     pdf.rect(0, PAGE_H - 24, PAGE_W, 24, stroke=0, fill=1)
-    pdf.setFillColorRGB(*YELLOW)
+    pdf.setFillColorRGB(*LILAC)
     pdf.rect(0, PAGE_H - 28, PAGE_W, 4, stroke=0, fill=1)
 
     y = PAGE_H - 90
@@ -62,7 +63,7 @@ def build_pdf(view: Mapping[str, Any], code: str, logo_png: Optional[bytes] = No
         except Exception:  # noqa: BLE001 - ein kaputtes Logo darf das PDF nicht verhindern
             x_text = MARGIN
 
-    pdf.setFillColorRGB(*NAVY)
+    pdf.setFillColorRGB(*DARK)
     pdf.setFont("Helvetica-Bold", 24)
     title_lines = simpleSplit(_safe(view["title"]), "Helvetica-Bold", 24, PAGE_W - MARGIN - x_text)[:2]
     for line in title_lines:
@@ -71,7 +72,7 @@ def build_pdf(view: Mapping[str, Any], code: str, logo_png: Optional[bytes] = No
     y = min(y, PAGE_H - 90 - 28) - 12
 
     pdf.setFont("Helvetica-Bold", 30)
-    pdf.setFillColorRGB(*BLUE)
+    pdf.setFillColorRGB(*VIOLET)
     benefit = _safe(_benefit_line(view))
     if benefit:
         for line in simpleSplit(benefit, "Helvetica-Bold", 30, PAGE_W - 2 * MARGIN)[:2]:
@@ -92,7 +93,7 @@ def build_pdf(view: Mapping[str, Any], code: str, logo_png: Optional[bytes] = No
         pdf.setFillColorRGB(*GREY)
         pdf.setFont("Helvetica", 11)
         pdf.drawString(MARGIN, y, _safe(label))
-        pdf.setFillColorRGB(*NAVY)
+        pdf.setFillColorRGB(*DARK)
         pdf.setFont("Helvetica-Bold", 12)
         lines = simpleSplit(_safe(value), "Helvetica-Bold", 12, PAGE_W - MARGIN - 190)[:3]
         for i, line in enumerate(lines):
@@ -102,14 +103,14 @@ def build_pdf(view: Mapping[str, Any], code: str, logo_png: Optional[bytes] = No
 
     # Code in einem Rahmen
     box_h = 74
-    pdf.setStrokeColorRGB(*NAVY)
-    pdf.setFillColorRGB(0.99, 0.97, 0.92)
+    pdf.setStrokeColorRGB(*DARK)
+    pdf.setFillColorRGB(0.965, 0.945, 0.992)
     pdf.setLineWidth(1.5)
     pdf.roundRect(MARGIN, y - box_h, PAGE_W - 2 * MARGIN, box_h, 8, stroke=1, fill=1)
     pdf.setFillColorRGB(*GREY)
     pdf.setFont("Helvetica", 10)
     pdf.drawString(MARGIN + 14, y - 20, "Gutscheincode")
-    pdf.setFillColorRGB(*NAVY)
+    pdf.setFillColorRGB(*DARK)
     code_text = _safe(code) if code else "kein Code hinterlegt"
     size = 26
     while size > 12 and pdf.stringWidth(code_text, "Courier-Bold", size) > PAGE_W - 2 * MARGIN - 28:

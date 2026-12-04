@@ -39,8 +39,8 @@ def test_keine_externen_ressourcen(client):
 
 def test_logo_und_symbole_werden_ausgeliefert(client):
     page = client.get("/setup").text
-    assert '/static/logo.png' in page and 'rel="apple-touch-icon"' in page
-    for name, kind in [("logo.png", "image/png"), ("favicon.ico", "image/"), ("icon-192.png", "image/png"),
+    assert '/static/logo.svg' in page and 'rel="apple-touch-icon"' in page
+    for name, kind in [("logo.svg", "image/svg+xml"), ("logo.png", "image/png"), ("favicon.ico", "image/"), ("icon-192.png", "image/png"),
                        ("apple-touch-icon.png", "image/png")]:
         r = client.get(f"/static/{name}")
         assert r.status_code == 200 and r.headers["content-type"].startswith(kind) and len(r.content) > 500
@@ -50,6 +50,6 @@ def test_login_seite_zeigt_das_grosse_logo(client, clock):
     do_setup(client, clock)
     client.post("/logout", data={"csrf_token": csrf_value(client)})
     page = client.get("/login").text
-    assert 'src="/static/login-logo.webp"' in page and "Deine Gutscheinverwaltung" in page
-    r = client.get("/static/login-logo.webp")
-    assert r.status_code == 200 and r.headers["content-type"] == "image/webp"
+    assert 'class="login-logo" src="/static/logo.svg"' in page and "Deine Gutscheinverwaltung" in page
+    r = client.get("/static/logo.svg")
+    assert r.status_code == 200 and "style=" not in r.text  # sonst greift die Content-Security-Policy

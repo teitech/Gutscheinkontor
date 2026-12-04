@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ _('Anmelden') }} – Gutscheinkontor{% endblock %}
 {% block content %}
+<div class="login-hero">
+  <img class="login-logo" src="/static/logo.svg" width="168" height="168" alt="">
+  <p class="login-name wordmark">Gutschein<span>kontor</span></p>
+  <p class="login-slogan">{{ _('Deine Gutscheinverwaltung') }}</p>
+</div>
 <section class="card narrow">
   <h1>{{ _('Anmelden') }}</h1>
   {% if notice %}<p class="alert alert-info" role="status">{{ notice }}</p>{% endif %}
@@ -17,5 +22,4 @@
   </form>
   <p><a href="/password-reset">{{ _('Passwort vergessen?') }}</a></p>
 </section>
-<img class="login-logo" src="/static/login-logo.webp" width="320" height="320" alt="Gutscheinkontor – {{ _('Deine Gutscheinverwaltung') }}">
 {% endblock %}
