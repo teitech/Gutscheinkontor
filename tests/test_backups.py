@@ -1,5 +1,6 @@
 import asyncio
 import collections
+import contextlib
 import dataclasses
 import io
 import json
@@ -273,8 +274,12 @@ def test_wiederherstellung_rundreise(me):
     result = backups.restore_backup(path)
     assert result["vouchers"] == 3 and result["users"] == 1
     assert snapshot() == before and stored_files() == files_before
+    # Alte Anmeldungen leben nicht wieder auf (sie könnten inzwischen gesperrt worden sein).
+    assert me.get("/").headers["location"] == "/login"
+    with contextlib.closing(connect()) as db:
+        me.cookies.set("gk_session", auth.create_session(db, 1, "active"))
     assert me.get("/attachments/1").status_code == 200       # Anhänge wirklich da
-    assert me.get("/").status_code == 200                     # Sitzung und Konto sind zurück
+    assert me.get("/").status_code == 200                     # Konto ist zurück
 
     # Der bisherige Stand liegt unverändert zur Seite.
     undo = Path(result["undo"])

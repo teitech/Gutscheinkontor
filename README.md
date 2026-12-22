@@ -170,14 +170,17 @@ docker compose run --rm gutscheinkontor python -m app.cli restore-backup gutsche
 docker compose up -d
 ```
 
-Vor dem Einspielen prüft die App die Datei (Aufbau, erlaubte Namen, Größe, Integrität der Datenbank, Version) und ob der `SECRET_KEY` zum Backup passt. Sie bricht bei Problemen ab, ohne etwas zu verändern. Der bisherige Stand wird nicht gelöscht, sondern in den Ordner `restore-undo-<Zeit>/` im Volume verschoben. Lösche ihn erst, wenn du geprüft hast, dass alles stimmt. Ältere Backups werden beim Einspielen auf die aktuelle Datenbankversion gebracht.
+Vor dem Einspielen prüft die App die Datei (Aufbau, erlaubte Namen, Größe, Integrität der Datenbank, Version) und ob der `SECRET_KEY` zum Backup passt. Sie bricht bei Problemen ab, ohne etwas zu verändern. Der bisherige Stand wird nicht gelöscht, sondern in den Ordner `restore-undo-<Zeit>/` im Volume verschoben. Lösche ihn erst, wenn du geprüft hast, dass alles stimmt. Ältere Backups werden beim Einspielen auf die aktuelle Datenbankversion gebracht. Alle Nutzer müssen sich danach neu anmelden, offene Einladungen und Reset-Links aus der Zeit des Backups sind ungültig.
 
 ## Sicherheit
 
 - Passwörter werden mit Argon2id gehasht, mindestens 12 Zeichen.
 - Zwei-Faktor-Anmeldung ist Pflicht. Die TOTP-Geheimnisse liegen verschlüsselt in der Datenbank, die Wiederherstellungscodes nur als Hash.
 - Sitzungen liegen serverseitig. Das Cookie ist `HttpOnly`, `SameSite=Lax` und bei HTTPS `Secure`.
-- CSRF-Schutz auf allen Formularen, Begrenzung von Fehlversuchen beim Login und bei der 2FA (pro Konto und pro Besucher-Adresse).
+- CSRF-Schutz auf allen Formularen, Begrenzung von Fehlversuchen beim Login (pro Konto und pro Besucher-Adresse, bei IPv6 pro /64-Netz).
+- Zwei-Faktor-Codes: höchstens 10 Fehlversuche pro Stunde und 30 pro Tag und Konto, auch über mehrere Anmeldungen hinweg. Ein Neustart der App setzt die Zähler zurück.
+- Anfragen sind auf 1 MB begrenzt (außer bei Uploads, dort gelten `MAX_UPLOAD_MB` und `MAX_IMPORT_MB`), und es laufen höchstens vier Passwortprüfungen gleichzeitig. So lässt sich der Server nicht so leicht mit Anfragen überlasten.
+- Datenbank, Anhänge und Backups sind nur für den Benutzer der App lesbar.
 - Strenge Content-Security-Policy, keine externen Ressourcen. Hochgeladene Dateien werden mit einer Sandbox-Richtlinie ausgeliefert.
 - Der Container läuft ohne Root, mit schreibgeschütztem Dateisystem, ohne zusätzliche Rechte (`cap_drop: ALL`) und ohne Zugriffsprotokoll (siehe oben).
 - Die App läuft mit genau einem Worker, weil die Fehlversuchs-Zähler im Arbeitsspeicher liegen.

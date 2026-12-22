@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import threading
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -14,6 +15,9 @@ from cryptography.fernet import Fernet
 from .config import get_settings
 
 _hasher = PasswordHasher()  # Argon2id mit empfohlenen Standardwerten
+# Jede Berechnung braucht 64 MB Arbeitsspeicher. Ohne Grenze könnten viele gleichzeitige
+# Anmeldeversuche den Speicher eines kleinen Servers füllen.
+_hash_slots = threading.BoundedSemaphore(4)
 # Wird geprüft, wenn die E-Mail unbekannt ist: gleiche Antwortzeit, keine Nutzer-Erkennung.
 DUMMY_HASH = _hasher.hash("gutscheinkontor-dummy-passwort")
 
@@ -33,12 +37,14 @@ def password_error(password: str, repeat: str) -> Optional[str]:
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _hash_slots:
+        return _hasher.hash(password)
 
 
 def verify_password(password_hash: str, password: str) -> bool:
     try:
-        return _hasher.verify(password_hash, password)
+        with _hash_slots:
+            return _hasher.verify(password_hash, password)
     except (VerifyMismatchError, VerificationError, InvalidHashError):
         return False
 
@@ -71,7 +77,9 @@ def csrf_field_value(cookie_token: str) -> str:
 
 
 def csrf_valid(expected: str, submitted: str) -> bool:
-    return bool(submitted) and hmac.compare_digest(expected, submitted)
+    return bool(submitted) and hmac.compare_digest(
+        expected.encode("utf-8"), submitted.encode("utf-8", "surrogatepass")
+    )
 
 
 def origin_ok(headers, base_url: str) -> bool:

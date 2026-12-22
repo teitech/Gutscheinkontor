@@ -245,7 +245,7 @@ def validate_form(
     owner = None
     owner_text = form.get("owner", "").strip()
     if owner_text:
-        if owner_text.isdigit() and int(owner_text) in valid_owner_ids:
+        if re.fullmatch(r"[0-9]{1,18}", owner_text) and int(owner_text) in valid_owner_ids:
             owner = int(owner_text)
         else:
             errors["owner"] = "Bitte wähle eine Person aus der Liste."
@@ -351,7 +351,7 @@ def select_vouchers(
             continue
         if owner == "none" and v["owner_user_id"] is not None:
             continue
-        if owner.isdigit() and v["owner_user_id"] != int(owner):
+        if re.fullmatch(r"[0-9]{1,18}", owner) and v["owner_user_id"] != int(owner):
             continue
         haystack = " ".join([v["title"], v["notes"], v.get("owner_name") or "", *v["tags"]]).casefold()
         if not all(w in haystack for w in words):

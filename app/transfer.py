@@ -330,6 +330,7 @@ def _import_logo(db, archive, names, entry, idx, voucher_id, report) -> None:
     if not isinstance(member, str) or not LOGO_MEMBER_RE.match(member) or member not in names:
         report.add_warning(f"Eintrag {idx}: Das Logo fehlt oder hat einen ungültigen Namen und wird übersprungen.")
         return
+    names.discard(member)  # jede Datei nur einmal, siehe _import_attachments
     try:
         png = logos.process(_read_limited(archive, member, logos.MAX_INPUT_BYTES))
     except (logos.LogoError, ImportFormatError):
@@ -358,6 +359,9 @@ def _import_attachments(db, archive, names, entry, idx, voucher_id, report, stat
         if not isinstance(member, str) or not ATTACHMENT_MEMBER_RE.match(member) or member not in names:
             report.add_warning(f"Eintrag {idx}: Ein Anhang fehlt oder hat einen ungültigen Namen und wird übersprungen.")
             continue
+        # Jede Datei im ZIP gehört zu genau einem Gutschein. Sonst könnte ein kleines ZIP, das
+        # dieselbe Datei tausendfach nennt, die Platte füllen.
+        names.discard(member)
         original = item.get("original_name") if isinstance(item.get("original_name"), str) else ""
         try:
             with archive.open(member) as stream:

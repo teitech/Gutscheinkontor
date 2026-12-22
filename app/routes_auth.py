@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hmac
+import ipaddress
 import re
 import sqlite3
 from typing import Optional, Tuple
@@ -23,6 +24,10 @@ LOGIN_WINDOW = 15 * 60
 LOGIN_LIMIT_PER_EMAIL = 5
 LOGIN_LIMIT_PER_IP = 20
 MAX_2FA_ATTEMPTS = 5
+# Zusätzlich pro Konto, über alle Sitzungen hinweg: Sonst könnte jemand mit dem Passwort immer neue
+# Sitzungen öffnen und den sechsstelligen Code durchprobieren.
+TWOFA_LIMIT_PER_HOUR = 10
+TWOFA_LIMIT_PER_DAY = 30
 MAX_SETUP_ATTEMPTS = 10
 
 
@@ -30,7 +35,18 @@ MAX_SETUP_ATTEMPTS = 10
 
 
 def client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unbekannt"
+    """Besucher-Adresse für die Begrenzungen. Bei IPv6 zählt das /64-Netz: Ein Anschluss hat
+    davon Billiarden Adressen und könnte sonst für jeden Versuch eine neue nehmen."""
+    host = request.client.host if request.client else "unbekannt"
+    try:
+        address = ipaddress.ip_address(host.split("%", 1)[0])
+    except ValueError:
+        return host
+    if address.version == 6:
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network((int(address), 64), strict=False))
+    return host
 
 
 def require_csrf(request: Request, submitted: str) -> None:
@@ -118,7 +134,9 @@ def setup_submit(
     display_name = display_name.strip()
     email = email.strip()
     error = None
-    if settings.setup_token and not hmac.compare_digest(setup_token.strip(), settings.setup_token):
+    if settings.setup_token and not hmac.compare_digest(
+        setup_token.strip().encode("utf-8"), settings.setup_token.encode("utf-8")
+    ):
         error = "Das Einrichtungs-Token ist falsch."
     elif not display_name or len(display_name) > 100:
         error = "Bitte gib einen Namen an (höchstens 100 Zeichen)."
@@ -179,9 +197,9 @@ def login_submit(
     ip_key = f"login-ip:{client_ip(request)}"
     mail_key = f"login-mail:{email.lower()}"
 
-    if limiter.blocked(ip_key, LOGIN_LIMIT_PER_IP, LOGIN_WINDOW) or limiter.blocked(
-        mail_key, LOGIN_LIMIT_PER_EMAIL, LOGIN_WINDOW
-    ):
+    # Vor der (langsamen) Passwortprüfung zählen, damit parallele Anfragen das Limit nicht umgehen.
+    if not limiter.acquire((ip_key, LOGIN_LIMIT_PER_IP, LOGIN_WINDOW),
+                           (mail_key, LOGIN_LIMIT_PER_EMAIL, LOGIN_WINDOW)):
         return render(
             request, "login.html", status_code=429, email=email,
             error="Zu viele Anmeldeversuche. Bitte warte einige Minuten.",
@@ -193,14 +211,13 @@ def login_submit(
         user["password_hash"] if user else security.DUMMY_HASH, password[: security.MAX_PASSWORD_LENGTH]
     )
     if user is None or not password_ok or not user["is_active"]:
-        limiter.add(ip_key, LOGIN_WINDOW)
-        limiter.add(mail_key, LOGIN_WINDOW)
         return render(
             request, "login.html", status_code=401, email=email,
             error="E-Mail oder Passwort ist falsch.",
         )
 
     limiter.clear(mail_key)
+    limiter.release(ip_key)
     if security.needs_rehash(user["password_hash"]):
         db.execute(
             "UPDATE users SET password_hash = ? WHERE id = ?",
@@ -237,11 +254,18 @@ def twofa_submit(
         auth.delete_session(db, session_cookie_token(request))
         return RedirectResponse("/login", status_code=303)
 
+    hour_key, day_key = f"2fa-hour:{user['id']}", f"2fa-day:{user['id']}"
+    if not limiter.acquire((hour_key, TWOFA_LIMIT_PER_HOUR, 3600),
+                           (day_key, TWOFA_LIMIT_PER_DAY, 24 * 3600)):
+        return render(request, "twofa_verify.html", status_code=429,
+                      error="Zu viele falsche Codes für dieses Konto. Bitte warte eine Stunde. "
+                            "Warst du das nicht, ändere dein Passwort.")
+
     # Versuch vor der Prüfung zählen, damit parallele Anfragen das Limit nicht umgehen.
     auth.count_failed_attempt(db, session)
     code = code.strip()
     with transaction(db):
-        if len(code.replace(" ", "")) == 6 and code.replace(" ", "").isdigit():
+        if len(code.replace(" ", "")) == 6 and code.replace(" ", "").isdecimal():
             ok = auth.verify_totp(db, user, code)
         else:
             ok = auth.use_recovery_code(db, user["id"], code)
@@ -249,6 +273,8 @@ def twofa_submit(
         return render(request, "twofa_verify.html", status_code=401,
                       error="Der Code ist ungültig oder bereits verwendet.")
 
+    limiter.clear(hour_key)
+    limiter.clear(day_key)
     auth.delete_session(db, session_cookie_token(request))
     token = auth.create_session(db, user["id"], "active")
     response = RedirectResponse("/", status_code=303)

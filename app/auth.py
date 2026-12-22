@@ -191,7 +191,7 @@ def verify_totp(db: sqlite3.Connection, user: sqlite3.Row, code: str) -> bool:
     if not user["totp_secret_enc"]:
         return False
     code = code.replace(" ", "").strip()
-    if len(code) != 6 or not code.isdigit():
+    if len(code) != 6 or not (code.isascii() and code.isdigit()):
         return False
     totp = pyotp.TOTP(security.decrypt(user["totp_secret_enc"]))
     current = int(_now() // TOTP_STEP)
