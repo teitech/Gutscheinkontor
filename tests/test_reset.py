@@ -1,6 +1,7 @@
 import dataclasses
 import re
 
+import pyotp
 import pytest
 
 from app import auth, cli, mail, routes_reset
@@ -106,20 +107,23 @@ def test_kompletter_ablauf(client, clock, outbox):
     assert do_login_password(client).status_code == 401
     token = csrf_from(client.get("/login").text)
     r = client.post("/login", data={"csrf_token": token, "email": EMAIL, "password": NEW_PASSWORD})
-    # 2FA wurde zurückgesetzt: es geht direkt in die Neu-Einrichtung.
-    assert r.status_code == 303 and r.headers["location"] == "/2fa/setup"
-    new_secret = re.search(r'id="totp-secret">([^<]+)<', client.get("/2fa/setup").text).group(1)
-    assert new_secret.replace(" ", "") != secret
+    # Die 2FA bleibt: Zugriff auf das Postfach reicht nicht, der bisherige Code wird verlangt.
+    assert r.status_code == 303 and r.headers["location"] == "/login/2fa"
+    assert client.get("/2fa/setup").headers["location"] == "/login"
+    assert client.get("/").headers["location"] == "/login"
+    r = client.post("/login/2fa", data={"csrf_token": csrf_value(client), "code": pyotp.TOTP(secret).at(clock.t)})
+    assert r.status_code == 303 and r.headers["location"] == "/"
     # Hinweis-Mail über die Änderung.
-    assert any("Passwort geändert" in m[1] for m in outbox)
+    changed = [m for m in outbox if "Passwort geändert" in m[1]]
+    assert len(changed) == 1 and "Zwei-Faktor" not in changed[0][2]
 
 
-def test_alte_wiederherstellungscodes_sind_ungueltig(client, clock, outbox):
+def test_wiederherstellungscodes_bleiben_gueltig(client, clock, outbox):
     _, codes = do_setup(client, clock)
     request_reset(client)
     submit_new_password(client, link_token(outbox))
     db = auth.sqlite3.connect(get_settings().db_path)
-    assert db.execute("SELECT COUNT(*) FROM recovery_codes").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM recovery_codes").fetchone()[0] == len(codes)
 
 
 def test_link_nur_einmal_nutzbar(client, clock, outbox):
@@ -199,6 +203,22 @@ def test_cli_erzeugt_funktionierenden_link(client, clock, outbox, capsys):
     token = link.rsplit("/", 1)[1]
     assert link.startswith(get_settings().base_url + "/password-reset/")
     assert client.get(f"/password-reset/{token}").status_code == 200
+
+
+def test_cli_link_setzt_auch_die_2fa_zurueck(client, clock, outbox, capsys):
+    secret, _ = do_setup(client, clock)
+    cli.main(["reset-password", EMAIL])
+    token = capsys.readouterr().out.splitlines()[1].rsplit("/", 1)[1]
+    r = submit_new_password(client, token)
+    assert r.headers["location"] == "/login?reset=2"
+    assert "neu ein" in client.get("/login?reset=2").text
+    assert "Zwei-Faktor-Anmeldung wurde zurückgesetzt" in outbox[-1][2]
+    r = client.post("/login", data={"csrf_token": csrf_value(client), "email": EMAIL, "password": NEW_PASSWORD})
+    assert r.headers["location"] == "/2fa/setup"
+    new_secret = re.search(r'id="totp-secret">([^<]+)<', client.get("/2fa/setup").text).group(1)
+    assert new_secret.replace(" ", "") != secret
+    db = auth.sqlite3.connect(get_settings().db_path)
+    assert db.execute("SELECT COUNT(*) FROM recovery_codes").fetchone()[0] == 0
 
 
 def test_cli_unbekanntes_konto(client, clock, capsys):

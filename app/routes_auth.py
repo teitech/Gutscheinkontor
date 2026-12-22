@@ -176,7 +176,10 @@ def login_form(request: Request, db: sqlite3.Connection = Depends(get_db)):
     if user_count(db) == 0:
         return RedirectResponse("/setup", status_code=303)
     notice = None
-    if request.query_params.get("reset") == "1":  # feste Meldung, kein Text aus der URL
+    reset = request.query_params.get("reset")  # feste Meldungen, kein Text aus der URL
+    if reset == "1":
+        notice = "Dein Passwort wurde geändert. Melde dich jetzt mit dem neuen Passwort an."
+    elif reset == "2":
         notice = (
             "Dein Passwort wurde geändert. Melde dich an und richte danach "
             "die Zwei-Faktor-Anmeldung neu ein."

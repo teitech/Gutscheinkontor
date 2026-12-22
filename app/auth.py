@@ -75,13 +75,17 @@ def count_failed_attempt(db: sqlite3.Connection, session: sqlite3.Row) -> None:
 RESET_TTL = 60 * 60  # Reset-Link: 1 Stunde gültig
 
 
-def create_password_reset(db: sqlite3.Connection, user_id: int) -> str:
-    """Neuer Reset-Token. Ältere Links desselben Nutzers werden ungültig."""
+def create_password_reset(db: sqlite3.Connection, user_id: int, reset_totp: bool = False) -> str:
+    """Neuer Reset-Token. Ältere Links desselben Nutzers werden ungültig.
+
+    Mit `reset_totp` setzt der Link auch die Zwei-Faktor-Anmeldung zurück. Das ist nur für Links vom
+    Betreiber gedacht: Sonst reichte der Zugriff auf ein Postfach, um das Konto zu übernehmen.
+    """
     token = secrets.token_urlsafe(32)
     db.execute("DELETE FROM password_resets WHERE user_id = ?", (user_id,))
     db.execute(
-        "INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
-        (hash_token(token), user_id, int(_now()) + RESET_TTL),
+        "INSERT INTO password_resets (token_hash, user_id, expires_at, reset_totp) VALUES (?, ?, ?, ?)",
+        (hash_token(token), user_id, int(_now()) + RESET_TTL, int(reset_totp)),
     )
     return token
 
@@ -96,27 +100,28 @@ def find_password_reset(db: sqlite3.Connection, token: str) -> Optional[sqlite3.
     ).fetchone()
 
 
-def consume_password_reset(db: sqlite3.Connection, token: str) -> Optional[int]:
-    """Verbraucht den Token genau einmal. Gibt die Nutzer-ID zurück oder None."""
+def consume_password_reset(db: sqlite3.Connection, token: str) -> Optional[sqlite3.Row]:
+    """Verbraucht den Token genau einmal. Gibt den Eintrag zurück oder None."""
     row = find_password_reset(db, token)
     if row is None:
         return None
     cur = db.execute("DELETE FROM password_resets WHERE token_hash = ?", (row["token_hash"],))
-    return row["user_id"] if cur.rowcount == 1 else None
+    return row if cur.rowcount == 1 else None
 
 
-def reset_credentials(db: sqlite3.Connection, user_id: int, password_hash: str) -> None:
-    """Neues Passwort setzen und die Zwei-Faktor-Anmeldung zurücksetzen.
+def reset_credentials(db: sqlite3.Connection, user_id: int, password_hash: str, reset_totp: bool) -> None:
+    """Neues Passwort setzen. Alle Sitzungen und weiteren Reset-Links werden ungültig.
 
-    Alle Sitzungen, Wiederherstellungscodes und weiteren Reset-Links werden ungültig.
-    Beim nächsten Login muss die 2FA neu eingerichtet werden.
+    Mit `reset_totp` verschwinden auch die Zwei-Faktor-Anmeldung und die Wiederherstellungscodes,
+    und die 2FA muss beim nächsten Login neu eingerichtet werden.
     """
-    db.execute(
-        "UPDATE users SET password_hash = ?, totp_secret_enc = NULL, totp_enabled = 0, "
-        "totp_last_step = 0 WHERE id = ?",
-        (password_hash, user_id),
-    )
-    db.execute("DELETE FROM recovery_codes WHERE user_id = ?", (user_id,))
+    db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
+    if reset_totp:
+        db.execute(
+            "UPDATE users SET totp_secret_enc = NULL, totp_enabled = 0, totp_last_step = 0 WHERE id = ?",
+            (user_id,),
+        )
+        db.execute("DELETE FROM recovery_codes WHERE user_id = ?", (user_id,))
     db.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
     db.execute("DELETE FROM password_resets WHERE user_id = ?", (user_id,))
 

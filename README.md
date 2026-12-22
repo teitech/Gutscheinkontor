@@ -123,11 +123,9 @@ Die App schickt Mails vor dem Ablauf, standardmäßig 30, 7 und 1 Tag vorher (`R
 
 ## E-Mail und Passwort-Reset
 
-Der Versand läuft über einen SMTP-Server deiner Wahl (Einstellungen in `.env.example`). Wer das Passwort vergisst, bekommt einen Link, der eine Stunde gilt und nur einmal funktioniert. Beim Zurücksetzen werden alle Sitzungen beendet, und die Zwei-Faktor-Anmeldung wird zurückgesetzt. Beim nächsten Login richtet man sie neu ein.
+Der Versand läuft über einen SMTP-Server deiner Wahl (Einstellungen in `.env.example`). Wer das Passwort vergisst, bekommt einen Link, der eine Stunde gilt und nur einmal funktioniert. Beim Zurücksetzen werden alle Sitzungen beendet. Die Zwei-Faktor-Anmeldung bleibt bestehen: Zugriff auf das Postfach allein reicht also nicht, um ein Konto zu übernehmen.
 
-Das heißt auch: **Wer Zugriff auf das Postfach eines Nutzers hat, kann dessen Konto übernehmen.** Sichere die E-Mail-Konten der Nutzer entsprechend ab.
-
-Ohne eingerichteten Mailserver erzeugt der Betreiber den Link auf der Kommandozeile:
+Hat jemand Handy **und** Wiederherstellungscodes verloren, oder ist kein Mailserver eingerichtet, erzeugt der Betreiber den Link auf der Kommandozeile. Nur dieser Link setzt auch die Zwei-Faktor-Anmeldung zurück, sie wird beim nächsten Login neu eingerichtet. Gib ihn nur weiter, wenn du sicher bist, wer danach fragt:
 
 ```bash
 docker compose exec gutscheinkontor python -m app.cli reset-password anna@example.de
