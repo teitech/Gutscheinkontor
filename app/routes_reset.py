@@ -33,17 +33,18 @@ def reset_mail_body(display_name: str, link: str) -> str:
         "für dein Konto im Gutscheinkontor wurde ein neues Passwort angefordert.\n"
         "Über diesen Link kannst du es festlegen (eine Stunde gültig, einmal nutzbar):\n\n"
         f"{link}\n\n"
-        "Aus Sicherheitsgründen wird dabei die Zwei-Faktor-Anmeldung zurückgesetzt. "
-        "Du richtest sie beim nächsten Login neu ein.\n\n"
+        "Deine Zwei-Faktor-Anmeldung bleibt bestehen. Du brauchst beim Anmelden weiterhin den Code "
+        "aus deiner App oder einen Wiederherstellungscode.\n\n"
         "Wenn du das nicht warst, ignoriere diese E-Mail. Dein Passwort bleibt dann unverändert.\n"
     )
 
 
-def changed_mail_body(display_name: str) -> str:
+def changed_mail_body(display_name: str, reset_totp: bool) -> str:
+    extra = ", und die Zwei-Faktor-Anmeldung wurde zurückgesetzt" if reset_totp else ""
     return (
         f"Hallo {display_name},\n\n"
-        "das Passwort deines Kontos im Gutscheinkontor wurde soeben geändert, "
-        "und die Zwei-Faktor-Anmeldung wurde zurückgesetzt.\n\n"
+        "das Passwort deines Kontos im Gutscheinkontor wurde soeben geändert"
+        f"{extra}.\n\n"
         "Warst du das nicht, wende dich an die Person, die diese Instanz betreibt.\n"
     )
 
@@ -102,10 +103,11 @@ def reset_form(request: Request, token: str, db: sqlite3.Connection = Depends(ge
     ip_key = f"reset-token-ip:{client_ip(request)}"
     if limiter.blocked(ip_key, TOKEN_LIMIT_PER_IP, TOKEN_WINDOW):
         return _invalid(request, 429)
-    if auth.find_password_reset(db, token) is None:
+    reset = auth.find_password_reset(db, token)
+    if reset is None:
         limiter.add(ip_key, TOKEN_WINDOW)
         return _invalid(request)
-    return render(request, "password_reset_form.html", token=token)
+    return render(request, "password_reset_form.html", token=token, reset_totp=reset["reset_totp"])
 
 
 @router.post("/password-reset/{token}")
@@ -122,26 +124,29 @@ def reset_submit(
     ip_key = f"reset-token-ip:{client_ip(request)}"
     if limiter.blocked(ip_key, TOKEN_LIMIT_PER_IP, TOKEN_WINDOW):
         return _invalid(request, 429)
-    if auth.find_password_reset(db, token) is None:
+    reset = auth.find_password_reset(db, token)
+    if reset is None:
         limiter.add(ip_key, TOKEN_WINDOW)
         return _invalid(request)
 
     error = security.password_error(password, password_repeat)
     if error:
-        return render(request, "password_reset_form.html", status_code=400, token=token, error=error)
+        return render(request, "password_reset_form.html", status_code=400, token=token, error=error,
+                      reset_totp=reset["reset_totp"])
 
     password_hash = security.hash_password(password)
     with transaction(db):
-        user_id = auth.consume_password_reset(db, token)  # nur ein Aufruf gewinnt
-        if user_id is None:
+        used = auth.consume_password_reset(db, token)  # nur ein Aufruf gewinnt
+        if used is None:
             return _invalid(request)
-        auth.reset_credentials(db, user_id, password_hash)
+        user_id, reset_totp = used["user_id"], bool(used["reset_totp"])
+        auth.reset_credentials(db, user_id, password_hash, reset_totp)
         user = db.execute("SELECT email, display_name FROM users WHERE id = ?", (user_id,)).fetchone()
 
     background.add_task(
         mail.send_mail, user["email"], "Gutscheinkontor: Passwort geändert",
-        changed_mail_body(user["display_name"]),
+        changed_mail_body(user["display_name"], reset_totp),
     )
-    response = RedirectResponse("/login?reset=1", status_code=303)
+    response = RedirectResponse("/login?reset=2" if reset_totp else "/login?reset=1", status_code=303)
     response.delete_cookie(settings.session_cookie, path="/")
     return response

@@ -29,7 +29,7 @@ def create_reset_link(email: str) -> Optional[str]:
         if user is None:
             return None
         with transaction(db):
-            token = create_password_reset(db, user["id"])
+            token = create_password_reset(db, user["id"], reset_totp=True)
         return f"{settings.base_url}/password-reset/{token}"
     finally:
         db.close()
