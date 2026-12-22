@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Wird von der CI aus Git-Tag und Commit gesetzt.
 ARG APP_VERSION=dev
