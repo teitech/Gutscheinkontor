@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import backups, gifts, reminders, security
+from .bodylimit import BodyLimitMiddleware
 from .config import get_settings
 from .db import connect, init_db
 from .routes_auth import router as auth_router
@@ -133,8 +134,15 @@ async def csrf_and_security_headers(request: Request, call_next):
     response.headers.setdefault("Content-Security-Policy", CSP)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
+    # Fremde Seiten können Inhalte nicht einbinden und kein Fenster der App fernsteuern.
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     return response
+
+
+# Zuletzt hinzugefügt heißt: läuft als Erstes, noch bevor ein Formular gelesen wird.
+app.add_middleware(BodyLimitMiddleware)
 
 
 @app.get("/health")

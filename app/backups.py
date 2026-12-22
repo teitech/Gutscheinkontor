@@ -354,5 +354,17 @@ def restore_backup(path: Path, *, force: bool = False) -> Dict[str, Any]:
     finally:
         shutil.rmtree(staging, ignore_errors=True)
 
+    # Anmeldungen und offene Links aus der Zeit des Backups nicht wiederbeleben: Sie könnten
+    # inzwischen bewusst beendet worden sein.
+    restored = connect()
+    try:
+        for table in ("sessions", "password_resets", "invitations"):
+            if restored.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
+            ).fetchone():
+                restored.execute(f"DELETE FROM {table}")
+    finally:
+        restored.close()
+
     init_db()  # ältere Backups auf den aktuellen Stand der Tabellen bringen
     return {"vouchers": vouchers, "users": users, "undo": str(undo)}

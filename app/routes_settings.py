@@ -63,7 +63,7 @@ def save_reminder_hour(
     if not ctx[1]["is_admin"]:
         raise HTTPException(status_code=403, detail="Nur Admins dürfen das ändern.")
     value = hour.strip()
-    if not (value.isdigit() and len(value) <= 2 and 0 <= int(value) <= 23):
+    if not (value.isascii() and value.isdigit() and len(value) <= 2 and 0 <= int(value) <= 23):
         return _page(request, db, ctx[1]["id"], status_code=400,
                      hour_error="Bitte eine volle Stunde von 0 bis 23 angeben.")
     with transaction(db):

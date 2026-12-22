@@ -16,8 +16,9 @@ services:
     cap_drop:
       - ALL
     read_only: true
+    pids_limit: 200
     tmpfs:
-      - /tmp
+      - /tmp:noexec,nosuid,nodev
 
 volumes:
   gutscheinkontor-data:

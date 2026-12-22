@@ -45,13 +45,21 @@ class FetchError(Exception):
 # --- Schutz vor Zugriffen auf interne Adressen --------------------------------------------------
 
 
+# IPv6-Bereiche, in denen eine IPv4-Adresse steckt (alte Schreibweise, NAT64, 6to4). Über sie ließe
+# sich in manchen Netzen eine interne IPv4-Adresse erreichen.
+_IPV4_IN_IPV6 = tuple(ipaddress.ip_network(n) for n in ("::/96", "64:ff9b::/96", "64:ff9b:1::/48", "2002::/16"))
+
+
 def _ip_allowed(ip: str) -> bool:
     try:
         address = ipaddress.ip_address(ip)
     except ValueError:
         return False
-    if address.version == 6 and address.ipv4_mapped is not None:
-        address = address.ipv4_mapped
+    if address.version == 6:
+        if address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+        elif any(address in network for network in _IPV4_IN_IPV6):
+            return False
     return address.is_global and not address.is_multicast
 
 

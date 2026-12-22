@@ -52,6 +52,9 @@ def prepare_data_dir(clean_tmp: bool = False) -> None:
     """
     settings = get_settings()
     data_dir = Path(settings.data_dir)
+    # Neue Dateien (Datenbank, Anhänge, Backups) sind nur für den Benutzer der App lesbar. Bei einem
+    # Bind-Mount könnten sonst andere Benutzer des Hosts mitlesen.
+    os.umask(0o077)
     try:
         data_dir.mkdir(parents=True, exist_ok=True)
         probe = data_dir / ".schreibtest"
@@ -65,6 +68,13 @@ def prepare_data_dir(clean_tmp: bool = False) -> None:
             "Ein benanntes Docker-Volume braucht das nicht."
         ) from exc
     Path(settings.attachments_dir).mkdir(parents=True, exist_ok=True)
+    for path, mode in [(Path(settings.attachments_dir), 0o700)] + [
+        (Path(settings.db_path + suffix), 0o600) for suffix in ("", "-wal", "-shm")
+    ]:
+        try:
+            path.chmod(mode)  # auch bestehende Installationen
+        except OSError:
+            pass  # fehlt noch oder das Dateisystem kennt keine Rechte
 
     tmp = data_dir / "tmp"
     tmp.mkdir(exist_ok=True)
